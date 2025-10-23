@@ -36,6 +36,9 @@ async function createNewQuest() {
   // Execute the "NIGHT" phase
   timeInMins = executeNightPhase(questTeam, messages, timeInMins);
 
+  // Fill the "characters_end" property of the "messages" object
+  messages.characters_end = questTeam;
+
   logMessages(messages);
 
   const newQuest = await saveNewQuestToDB(questTeam, messages);
@@ -142,7 +145,7 @@ function executeMorningPhase(allCharacters, questTeam, messages) {
   });
 
   setQuestTeam(allCharacters, questTeam);
-  messages.characters_start = questTeam;
+  messages.characters_start = JSON.parse(JSON.stringify(questTeam));
 
   const questTeamCharacterNames = questTeam.map((character) => character.name);
   messages.events[0].messages.push(
