@@ -2,6 +2,7 @@ import util from "node:util";
 import Quest from "../models/quest-model.js";
 import Character from "../models/character-model.js";
 import Instrument from "../models/instrument-model.js";
+import Song from "../models/song-model.js";
 import { rollDice, convertTimeInMinsToHoursAndMinsString } from "../utils.js";
 
 async function getAllQuests() {
@@ -10,9 +11,12 @@ async function getAllQuests() {
 }
 
 async function createNewQuest() {
-  const allCharacters = await getAllCharacters();
+  const allCharacters = await Character.find()();
+  const allInstruments = await Instrument.find();
+  const allQuests = await getAllQuests();
+  const allSongs = await Song.find();
 
-  await assignInstrumentsToAllCharacters(allCharacters);
+  await assignInstrumentsToAllCharacters(allCharacters, allInstruments);
 
   const questTeam = [];
 
@@ -30,14 +34,7 @@ async function createNewQuest() {
   return newQuest;
 }
 
-async function getAllCharacters() {
-  const allCharacters = await Character.find();
-  return allCharacters;
-}
-
-async function assignInstrumentsToAllCharacters(allCharacters) {
-  const allInstruments = await Instrument.find();
-
+async function assignInstrumentsToAllCharacters(allCharacters, allInstruments) {
   allInstruments.forEach((instrument) => {
     instrument.isAssignedTo1OrMoreCharacters = false;
   });
