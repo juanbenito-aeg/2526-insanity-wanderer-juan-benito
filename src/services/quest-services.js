@@ -170,6 +170,8 @@ function executeMiddayPhase(questTeam, messages, timeInMins) {
 
   executeStaminaLossEvent(questTeam, middayPhaseMessages, elapsedTimeInMins);
 
+  currentTimeInMins = executeStopEvent(middayPhaseMessages, currentTimeInMins);
+
   return currentTimeInMins;
 }
 
@@ -228,6 +230,20 @@ function executeStaminaLossEvent(
   middayPhaseMessages.push(
     `Each member loses ${staminaToTakeFromCharacters} points of stamina`,
     "STAMINA LOSS event ends"
+  );
+}
+
+function executeStopEvent(middayPhaseMessages, timeInMins) {
+  middayPhaseMessages.push("STOP event starts");
+
+  const HOURS_STOPPED = 5;
+
+  timeInMins += HOURS_STOPPED * 60;
+
+  middayPhaseMessages.push(
+    `The team makes a stop of ${HOURS_STOPPED} hours`,
+    `Current time is ${convertTimeInMinsToHoursAndMinsString(timeInMins)}`,
+    "STOP event ends"
   );
 }
 
