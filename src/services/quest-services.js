@@ -33,6 +33,9 @@ async function createNewQuest() {
   // Execute the "NIGHTFALL" phase
   timeInMins = executeNightfallPhase(messages, timeInMins);
 
+  // Execute the "NIGHT" phase
+  timeInMins = executeNightPhase(questTeam, messages, timeInMins);
+
   logMessages(messages);
 
   const newQuest = await saveNewQuestToDB(questTeam, messages);
@@ -280,6 +283,62 @@ function executeBonfireEvent(nightfallPhaseMessages, timeInMins) {
     "The team lights the bonfire",
     `Current time is ${convertTimeInMinsToHoursAndMinsString(timeInMins)}`,
     "BONFIRE event ends"
+  );
+
+  return timeInMins;
+}
+
+function executeNightPhase(questTeam, messages, timeInMins) {
+  messages.events.push({
+    day_time: "night",
+    time: convertTimeInMinsToHoursAndMinsString(timeInMins),
+    messages: [],
+  });
+
+  const nightPhaseMessages = messages.events[3].messages;
+
+  const currentTimeInMins = executeDrinkEvent(
+    questTeam,
+    nightPhaseMessages,
+    timeInMins
+  );
+
+  return currentTimeInMins;
+}
+
+function executeDrinkEvent(questTeam, nightPhaseMessages, timeInMins) {
+  nightPhaseMessages.push("DRINK event starts");
+
+  const xBottlesDrunkMessages = [];
+  const xStaminaPointsLostMessages = [];
+
+  questTeam.forEach((character) => {
+    const drunkBottles = rollDice(3);
+
+    xBottlesDrunkMessages.push(
+      `${character.name} drinks ${drunkBottles} bottle(s) of ${character.favourite_drink}`
+    );
+
+    const staminaToTakeFromCharacter = drunkBottles * 2;
+    character.stamina -= staminaToTakeFromCharacter;
+
+    xStaminaPointsLostMessages.push(
+      `${character.name} loses ${staminaToTakeFromCharacter} points of stamina`
+    );
+  });
+
+  nightPhaseMessages.push(
+    ...xBottlesDrunkMessages,
+    ...xStaminaPointsLostMessages
+  );
+
+  const HOURS_DRINKING = 1;
+
+  timeInMins += HOURS_DRINKING * 60;
+
+  nightPhaseMessages.push(
+    `The team spends ${HOURS_DRINKING} hour drinking`,
+    "DRINK event ends"
   );
 
   return timeInMins;
