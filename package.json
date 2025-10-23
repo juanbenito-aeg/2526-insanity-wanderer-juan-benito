@@ -1,0 +1,28 @@
+{
+  "name": "2526-insanity-wanderer-juan-benito",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon --env-file-if-exists=.env src/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juanbenito-aeg/2526-insanity-wanderer-juan-benito.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/juanbenito-aeg/2526-insanity-wanderer-juan-benito/issues"
+  },
+  "homepage": "https://github.com/juanbenito-aeg/2526-insanity-wanderer-juan-benito#readme",
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongoose": "^8.19.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}
