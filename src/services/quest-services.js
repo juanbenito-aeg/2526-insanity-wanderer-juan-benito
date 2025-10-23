@@ -310,7 +310,7 @@ function executeNightPhase(questTeam, messages, timeInMins, allSongs) {
   currentTimeInMins = executeChantEvent(
     questTeam,
     nightPhaseMessages,
-    timeInMins,
+    currentTimeInMins,
     allSongs
   );
 
