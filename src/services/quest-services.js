@@ -30,6 +30,8 @@ async function createNewQuest() {
   // Execute the "MIDDAY" phase
   timeInMins = executeMiddayPhase(questTeam, messages, timeInMins);
 
+  logMessages(messages);
+
   const newQuest = await saveNewQuestToDB(questTeam, messages);
   return newQuest;
 }
@@ -241,6 +243,12 @@ function executeStopEvent(middayPhaseMessages, timeInMins) {
     `The team makes a stop of ${HOURS_STOPPED} hours`,
     `Current time is ${convertTimeInMinsToHoursAndMinsString(timeInMins)}`,
     "STOP event ends"
+  );
+}
+
+function logMessages(messages) {
+  console.log(
+    util.inspect(messages, { showHidden: false, depth: null, colors: true })
   );
 }
 
