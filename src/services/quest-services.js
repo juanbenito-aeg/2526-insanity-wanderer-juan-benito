@@ -165,11 +165,10 @@ function executeMiddayPhase(questTeam, messages, timeInMins) {
 
   const middayPhaseMessages = messages.events[1].messages;
 
-  let currentTimeInMins = executeCrossingEvent(
-    questTeam,
-    middayPhaseMessages,
-    timeInMins
-  );
+  let { elapsedTimeInMins, timeInMins: currentTimeInMins } =
+    executeCrossingEvent(questTeam, middayPhaseMessages, timeInMins);
+
+  executeStaminaLossEvent(questTeam, middayPhaseMessages, elapsedTimeInMins);
 
   return currentTimeInMins;
 }
@@ -206,7 +205,30 @@ function executeCrossingEvent(questTeam, middayPhaseMessages, timeInMins) {
     "CROSSING event ends"
   );
 
-  return timeInMins;
+  const crossingEventData = {
+    elapsedTimeInMins,
+    timeInMins,
+  };
+  return crossingEventData;
+}
+
+function executeStaminaLossEvent(
+  questTeam,
+  middayPhaseMessages,
+  elapsedTimeInMins
+) {
+  middayPhaseMessages.push("STAMINA LOSS event starts");
+
+  const staminaToTakeFromCharacters = Math.round(elapsedTimeInMins / 30);
+
+  questTeam.forEach((character) => {
+    character.stamina -= staminaToTakeFromCharacters;
+  });
+
+  middayPhaseMessages.push(
+    `Each member loses ${staminaToTakeFromCharacters} points of stamina`,
+    "STAMINA LOSS event ends"
+  );
 }
 
 async function saveNewQuestToDB(questTeam, messages) {
