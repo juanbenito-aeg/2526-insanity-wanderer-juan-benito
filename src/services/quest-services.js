@@ -34,7 +34,7 @@ async function createNewQuest() {
   timeInMins = executeNightfallPhase(messages, timeInMins);
 
   // Execute the "NIGHT" phase
-  timeInMins = executeNightPhase(questTeam, messages, timeInMins);
+  timeInMins = executeNightPhase(questTeam, messages, timeInMins, allSongs);
 
   // Fill the "end_time" & "characters_end" properties of the "messages" object
   messages.end_time = convertTimeInMinsToHoursAndMinsString(timeInMins);
@@ -292,7 +292,7 @@ function executeBonfireEvent(nightfallPhaseMessages, timeInMins) {
   return timeInMins;
 }
 
-function executeNightPhase(questTeam, messages, timeInMins) {
+function executeNightPhase(questTeam, messages, timeInMins, allSongs) {
   messages.events.push({
     day_time: "night",
     time: convertTimeInMinsToHoursAndMinsString(timeInMins),
@@ -301,10 +301,17 @@ function executeNightPhase(questTeam, messages, timeInMins) {
 
   const nightPhaseMessages = messages.events[3].messages;
 
-  const currentTimeInMins = executeDrinkEvent(
+  let currentTimeInMins = executeDrinkEvent(
     questTeam,
     nightPhaseMessages,
     timeInMins
+  );
+
+  currentTimeInMins = executeChantEvent(
+    questTeam,
+    nightPhaseMessages,
+    timeInMins,
+    allSongs
   );
 
   return currentTimeInMins;
@@ -346,6 +353,47 @@ function executeDrinkEvent(questTeam, nightPhaseMessages, timeInMins) {
   );
 
   return timeInMins;
+}
+
+function executeChantEvent(
+  questTeam,
+  nightPhaseMessages,
+  timeInMins,
+  allSongs
+) {
+  nightPhaseMessages.push(
+    "CHANT event starts",
+    `Current time is ${convertTimeInMinsToHoursAndMinsString(timeInMins)}`
+  );
+
+  const randomSong = getRandomSong(questTeam, allSongs);
+
+  return timeInMins;
+}
+
+function getRandomSong(questTeam, allSongs) {}
+
+function getSingersAndPublic(questTeam, nightPhaseMessages, randomSong) {
+  const chantData = {
+    singers: [],
+    public: [],
+  };
+
+  questTeam.forEach((character) => {
+    const currentCharacterInstrument = character.equipment.instrument;
+
+    if (randomSong.instruments.includes(currentCharacterInstrument)) {
+      chantData.singers.push(character);
+
+      nightPhaseMessages.push(
+        `${character.name} plays ${currentCharacterInstrument}`
+      );
+    } else {
+      chantData.public.push(character);
+
+      nightPhaseMessages.push(`${character.name} listens to the song`);
+    }
+  });
 }
 
 function logMessages(messages) {
