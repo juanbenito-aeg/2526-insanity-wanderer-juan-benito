@@ -5,6 +5,11 @@ function rollDice(faces) {
 
 function convertTimeInMinsToHoursAndMinsString(timeInMins) {
   let hours = timeInMins / 60;
+
+  let mins = Math.round((hours - Math.trunc(hours)) * 60);
+
+  hours = Math.trunc(hours);
+
   if (hours >= 24) {
     hours -= 24;
   }
@@ -12,7 +17,6 @@ function convertTimeInMinsToHoursAndMinsString(timeInMins) {
     hours = "0" + hours;
   }
 
-  let mins = timeInMins - hours * 60;
   if (mins < 10) {
     mins = "0" + mins;
   }

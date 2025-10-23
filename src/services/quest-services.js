@@ -14,12 +14,17 @@ async function createNewQuest() {
 
   await assignInstrumentsToAllCharacters(allCharacters);
 
+  const questTeam = [];
+
   let timeInMins = 5 * 60;
 
   const messages = await initializeMessages(timeInMins);
 
   // Execute the "MORNING" phase
-  executeMorningPhase(allCharacters, messages);
+  executeMorningPhase(allCharacters, questTeam, messages);
+
+  // Execute the "MIDDAY" phase
+  timeInMins = executeMiddayPhase(questTeam, messages, timeInMins);
 }
 
 async function getAllCharacters() {
@@ -121,35 +126,84 @@ async function getNewQuestDay() {
   return newQuestDay;
 }
 
-function executeMorningPhase(allCharacters, messages) {
+function executeMorningPhase(allCharacters, questTeam, messages) {
   messages.events.push({
     day_time: "morning",
     time: messages.start_time,
     messages: ["PREPARATION event starts"],
   });
 
-  const randomlySelectedTeam = getRandomTeam(allCharacters);
-  messages.characters_start = randomlySelectedTeam;
+  setQuestTeam(allCharacters, questTeam);
+  messages.characters_start = questTeam;
 
-  const randomlySelectedTeamNames = randomlySelectedTeam.map(
-    (character) => character.name
-  );
+  const questTeamCharacterNames = questTeam.map((character) => character.name);
   messages.events[0].messages.push(
-    `${randomlySelectedTeamNames[0]}, ${randomlySelectedTeamNames[1]} & ${randomlySelectedTeamNames[2]} join the team`,
+    `${questTeamCharacterNames[0]}, ${questTeamCharacterNames[1]} & ${questTeamCharacterNames[2]} join the team`,
     "PREPARATION event ends"
   );
 }
 
-function getRandomTeam(allCharacters) {
-  const randomlySelectedTeam = [];
-
-  while (randomlySelectedTeam.length < 3) {
+function setQuestTeam(allCharacters, questTeam) {
+  while (questTeam.length < 3) {
     const randomIndex = rollDice(allCharacters.length) - 1;
 
-    randomlySelectedTeam.push(allCharacters.splice(randomIndex, 1)[0]);
+    questTeam.push(allCharacters.splice(randomIndex, 1)[0]);
   }
+}
 
-  return randomlySelectedTeam;
+function executeMiddayPhase(questTeam, messages, timeInMins) {
+  timeInMins += 7 * 60;
+
+  messages.events.push({
+    day_time: "afternoon",
+    time: convertTimeInMinsToHoursAndMinsString(timeInMins),
+    messages: [],
+  });
+
+  const middayPhaseMessages = messages.events[1].messages;
+
+  let currentTimeInMins = executeCrossingEvent(
+    questTeam,
+    middayPhaseMessages,
+    timeInMins
+  );
+
+  return currentTimeInMins;
+}
+
+function executeCrossingEvent(questTeam, middayPhaseMessages, timeInMins) {
+  middayPhaseMessages.push("CROSSING event starts");
+
+  const walkedKilometers = rollDice(10);
+  middayPhaseMessages.push(`The team walks ${walkedKilometers} kms`);
+
+  const characterWithGreatestWeight = {
+    name: "",
+    weight: 0,
+  };
+
+  questTeam.forEach((character) => {
+    if (character.equipment.weight > characterWithGreatestWeight.weight) {
+      characterWithGreatestWeight.name = character.name;
+      characterWithGreatestWeight.weight = character.equipment.weight;
+    }
+  });
+
+  middayPhaseMessages.push(
+    `The slowest member is ${characterWithGreatestWeight.name} with a weight of ${characterWithGreatestWeight.weight} kgs`
+  );
+
+  const elapsedTimeInMins =
+    walkedKilometers * characterWithGreatestWeight.weight;
+  middayPhaseMessages.push(`Time spent: ${elapsedTimeInMins} minutes`);
+
+  timeInMins += elapsedTimeInMins;
+  middayPhaseMessages.push(
+    `Current time is ${convertTimeInMinsToHoursAndMinsString(timeInMins)}`,
+    "CROSSING event ends"
+  );
+
+  return timeInMins;
 }
 
 export default { getAllQuests, createNewQuest };
