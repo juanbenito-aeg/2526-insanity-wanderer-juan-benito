@@ -25,6 +25,9 @@ async function createNewQuest() {
 
   // Execute the "MIDDAY" phase
   timeInMins = executeMiddayPhase(questTeam, messages, timeInMins);
+
+  const newQuest = await saveNewQuestToDB(questTeam, messages);
+  return newQuest;
 }
 
 async function getAllCharacters() {
@@ -204,6 +207,22 @@ function executeCrossingEvent(questTeam, middayPhaseMessages, timeInMins) {
   );
 
   return timeInMins;
+}
+
+async function saveNewQuestToDB(questTeam, messages) {
+  const questTeamCharacterNames = questTeam.map((character) => character.name);
+
+  const questToSave = new Quest({
+    day_number: messages.day_number,
+    day_week: messages.day_name,
+    start_time: messages.start_time,
+    end_time: messages.end_time,
+    characters: questTeamCharacterNames,
+  });
+
+  const newQuest = await questToSave.save();
+
+  return newQuest;
 }
 
 export default { getAllQuests, createNewQuest };
