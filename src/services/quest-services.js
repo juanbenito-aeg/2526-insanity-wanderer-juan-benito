@@ -36,7 +36,8 @@ async function createNewQuest() {
   // Execute the "NIGHT" phase
   timeInMins = executeNightPhase(questTeam, messages, timeInMins);
 
-  // Fill the "characters_end" property of the "messages" object
+  // Fill the "end_time" & "characters_end" properties of the "messages" object
+  messages.end_time = convertTimeInMinsToHoursAndMinsString(timeInMins);
   messages.characters_end = questTeam;
 
   logMessages(messages);
