@@ -5,4 +5,8 @@ async function getAllQuests() {
   return allQuests;
 }
 
-export default { getAllQuests };
+async function createNewQuest() {
+  // TODO
+}
+
+export default { getAllQuests, createNewQuest };

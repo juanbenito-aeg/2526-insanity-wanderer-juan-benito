@@ -5,4 +5,9 @@ async function getAllQuests(req, res) {
   res.send(allQuests);
 }
 
-export default { getAllQuests };
+async function createNewQuest(req, res) {
+  const newQuest = await questServices.createNewQuest();
+  res.status(201).send(newQuest);
+}
+
+export default { getAllQuests, createNewQuest };
