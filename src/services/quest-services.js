@@ -11,7 +11,7 @@ async function getAllQuests() {
 }
 
 async function createNewQuest() {
-  const allCharacters = await Character.find()();
+  const allCharacters = await Character.find();
   const allInstruments = await Instrument.find();
   const allQuests = await getAllQuests();
   const allSongs = await Song.find();
@@ -29,6 +29,9 @@ async function createNewQuest() {
 
   // Execute the "MIDDAY" phase
   timeInMins = executeMiddayPhase(questTeam, messages, timeInMins);
+
+  // Execute the "NIGHTFALL" phase
+  timeInMins = executeNightfallPhase(messages, timeInMins);
 
   logMessages(messages);
 
@@ -244,6 +247,42 @@ function executeStopEvent(middayPhaseMessages, timeInMins) {
     `Current time is ${convertTimeInMinsToHoursAndMinsString(timeInMins)}`,
     "STOP event ends"
   );
+
+  return timeInMins;
+}
+
+function executeNightfallPhase(messages, timeInMins) {
+  messages.events.push({
+    day_time: "nightfall",
+    time: convertTimeInMinsToHoursAndMinsString(timeInMins),
+    messages: [],
+  });
+
+  const nightfallPhaseMessages = messages.events[2].messages;
+
+  const currentTimeInMins = executeBonfireEvent(
+    nightfallPhaseMessages,
+    timeInMins
+  );
+
+  return currentTimeInMins;
+}
+
+function executeBonfireEvent(nightfallPhaseMessages, timeInMins) {
+  nightfallPhaseMessages.push("BONFIRE event starts");
+
+  const HOURS_RECOLLECTING_MATERIALS = 1;
+
+  timeInMins += HOURS_RECOLLECTING_MATERIALS * 60;
+
+  nightfallPhaseMessages.push(
+    `The team spends ${HOURS_RECOLLECTING_MATERIALS} hour on recollecting materials`,
+    "The team lights the bonfire",
+    `Current time is ${convertTimeInMinsToHoursAndMinsString(timeInMins)}`,
+    "BONFIRE event ends"
+  );
+
+  return timeInMins;
 }
 
 function logMessages(messages) {
