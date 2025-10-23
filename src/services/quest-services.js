@@ -1,7 +1,8 @@
+import util from "node:util";
 import Quest from "../models/quest-model.js";
 import Character from "../models/character-model.js";
 import Instrument from "../models/instrument-model.js";
-import { convertTimeInMinsToHoursAndMinsString, rollDice } from "../utils.js";
+import { rollDice, convertTimeInMinsToHoursAndMinsString } from "../utils.js";
 
 async function getAllQuests() {
   const allQuests = await Quest.find().sort({ day_number: "asc" });
@@ -15,7 +16,10 @@ async function createNewQuest() {
 
   let timeInMins = 5 * 60;
 
-  const messages = initializeMessages(timeInMins);
+  const messages = await initializeMessages(timeInMins);
+
+  // Execute the "MORNING" phase
+  executeMorningPhase(allCharacters, messages);
 }
 
 async function getAllCharacters() {
@@ -115,6 +119,37 @@ async function getNewQuestDay() {
   }
 
   return newQuestDay;
+}
+
+function executeMorningPhase(allCharacters, messages) {
+  messages.events.push({
+    day_time: "morning",
+    time: messages.start_time,
+    messages: ["PREPARATION event starts"],
+  });
+
+  const randomlySelectedTeam = getRandomTeam(allCharacters);
+  messages.characters_start = randomlySelectedTeam;
+
+  const randomlySelectedTeamNames = randomlySelectedTeam.map(
+    (character) => character.name
+  );
+  messages.events[0].messages.push(
+    `${randomlySelectedTeamNames[0]}, ${randomlySelectedTeamNames[1]} & ${randomlySelectedTeamNames[2]} join the team`,
+    "PREPARATION event ends"
+  );
+}
+
+function getRandomTeam(allCharacters) {
+  const randomlySelectedTeam = [];
+
+  while (randomlySelectedTeam.length < 3) {
+    const randomIndex = rollDice(allCharacters.length) - 1;
+
+    randomlySelectedTeam.push(allCharacters.splice(randomIndex, 1)[0]);
+  }
+
+  return randomlySelectedTeam;
 }
 
 export default { getAllQuests, createNewQuest };
